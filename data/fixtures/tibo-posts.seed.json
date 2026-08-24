@@ -1,0 +1,113 @@
+[
+  {
+    "source": "x",
+    "sourcePostId": "2091688655828246890",
+    "authorHandle": "thsottiaux",
+    "publishedAt": "2026-08-24T00:46:51.000Z",
+    "url": "https://x.com/thsottiaux/status/2091688655828246890",
+    "text": "Good Sunday. Reset has been propagated to accounts and we landed some fixes to usage for things mentioned yesterday as issues we found. You should feel a positive difference. More to come tomorrow and will keep communicating.",
+    "eventId": "global-2026-08-23-propagation",
+    "humanLabel": "confirmed"
+  },
+  {
+    "source": "x",
+    "sourcePostId": "2091407991736332689",
+    "authorHandle": "thsottiaux",
+    "publishedAt": "2026-08-23T06:11:36.000Z",
+    "url": "https://x.com/thsottiaux/status/2091407991736332689",
+    "text": "Update on rate limits in Codex. We found inefficiencies and high usage patterns; fixes are being prepared.",
+    "eventId": "global-2026-08-23-propagation",
+    "humanLabel": "issue"
+  },
+  {
+    "source": "x",
+    "sourcePostId": "2091033630147854385",
+    "authorHandle": "thsottiaux",
+    "publishedAt": "2026-08-22T05:24:01.000Z",
+    "url": "https://x.com/thsottiaux/status/2091033630147854385",
+    "text": "Update on rate limits in Codex. We do see that for some users the cache hit rate has been worse this week than the stable state the weeks before.",
+    "eventId": null,
+    "humanLabel": "issue"
+  },
+  {
+    "source": "x",
+    "sourcePostId": "2090964822422949999",
+    "authorHandle": "thsottiaux",
+    "publishedAt": "2026-08-22T00:50:36.000Z",
+    "url": "https://x.com/thsottiaux/status/2090964822422949999",
+    "text": "The banked reset has landed, I repeat, the banked reset has landed. Have an amazing weekend.",
+    "eventId": "global-2026-08-21-banked",
+    "humanLabel": "confirmed"
+  },
+  {
+    "source": "x",
+    "sourcePostId": "2090947196107764189",
+    "authorHandle": "thsottiaux",
+    "publishedAt": "2026-08-21T23:40:34.000Z",
+    "url": "https://x.com/thsottiaux/status/2090947196107764189",
+    "text": "The banked reset will be there by 8pm PST. For all paid users of ChatGPT Work and Codex.",
+    "eventId": "global-2026-08-21-banked",
+    "humanLabel": "scheduled"
+  },
+  {
+    "source": "x",
+    "sourcePostId": "2090766694897619318",
+    "authorHandle": "thsottiaux",
+    "publishedAt": "2026-08-21T11:43:19.000Z",
+    "url": "https://x.com/thsottiaux/status/2090766694897619318",
+    "text": "We have hit 20M active users for Codex. During the day we will credit every Codex and ChatGPT Work user with a banked reset.",
+    "eventId": "global-2026-08-21-banked",
+    "humanLabel": "announced"
+  },
+  {
+    "source": "x",
+    "sourcePostId": "2087706104814023111",
+    "authorHandle": "thsottiaux",
+    "publishedAt": "2026-08-13T01:01:37.000Z",
+    "url": "https://x.com/thsottiaux/status/2087706104814023111",
+    "text": "Old news actually from a bunch of days ago, but crossed that 15M. Enjoy a nice reset everyone. Landing in the next hour or so, go /fast.",
+    "eventId": "global-2026-08-13-15m",
+    "humanLabel": "propagating"
+  },
+  {
+    "source": "x",
+    "sourcePostId": "2087423996115681767",
+    "authorHandle": "thsottiaux",
+    "publishedAt": "2026-08-12T06:20:37.000Z",
+    "url": "https://x.com/thsottiaux/status/2087423996115681767",
+    "text": "I previously promised a reset for every 1M in additional active users for Codex, until 10M. We blew past that and have been silent since 10M. Little surprise for you tomorrow.",
+    "eventId": "global-2026-08-13-15m",
+    "humanLabel": "announced"
+  },
+  {
+    "source": "x",
+    "sourcePostId": "2087438544323420273",
+    "authorHandle": "thsottiaux",
+    "publishedAt": "2026-08-12T07:18:26.000Z",
+    "url": "https://x.com/thsottiaux/status/2087438544323420273",
+    "text": "Why did you switch to Codex? What do you like about it and what could we improve? Don't say reset.",
+    "eventId": null,
+    "humanLabel": "irrelevant"
+  },
+  {
+    "source": "x",
+    "sourcePostId": "2086972933566857393",
+    "authorHandle": "thsottiaux",
+    "publishedAt": "2026-08-11T00:28:16.000Z",
+    "url": "https://x.com/thsottiaux/status/2086972933566857393",
+    "text": "Usage limits have been reset for all paid ChatGPT Work and Codex users. Happy Monday you all.",
+    "eventId": "global-2026-08-11-monday",
+    "humanLabel": "confirmed"
+  },
+  {
+    "source": "x",
+    "sourcePostId": "2086188036493344823",
+    "authorHandle": "thsottiaux",
+    "publishedAt": "2026-08-08T20:29:22.000Z",
+    "url": "https://x.com/thsottiaux/status/2086188036493344823",
+    "text": "I have reset usage limits for all paid users of ChatGPT Work and Codex. Have fun out there!",
+    "eventId": "global-2026-08-08-sol",
+    "humanLabel": "confirmed"
+  }
+]
+

@@ -1,0 +1,19 @@
+{
+  "name": "codex-reset",
+  "version": "0.1.5",
+  "private": true,
+  "type": "module",
+  "description": "Auditable Codex reset intelligence and prediction dashboard.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test tests/**/*.test.ts",
+    "audit:history": "node src/cli/audit-history.ts",
+    "probe:codex": "node src/cli/probe-codex.ts",
+    "import:seed": "node src/cli/import-seed.ts",
+    "backtest:seed": "node src/cli/backtest-seed.ts",
+    "serve": "node src/cli/serve.ts",
+    "embed": "node src/cli/embed.ts"
+  }
+}
