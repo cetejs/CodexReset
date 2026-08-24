@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
-  [string]$XBearerToken
+  [string]$XBearerToken,
+  [switch]$NonInteractiveLauncher
 )
 
 $ErrorActionPreference = 'Stop'
@@ -32,10 +33,24 @@ $debugArgument = "--remote-debugging-port=$($compatibility.debugPort)"
 $debugEnabled = @($codexMainProcesses | Where-Object { $_.CommandLine -like "*$debugArgument*" }).Count -gt 0
 
 if ($codexMainProcesses.Count -gt 0 -and -not $debugEnabled) {
-  Write-Host ''
-  Write-Host 'Codex is already running without sidebar integration support.' -ForegroundColor Yellow
-  Write-Host 'Restarting Codex will stop tasks currently running in its windows.' -ForegroundColor Yellow
-  $restartAnswer = Read-Host 'Close and restart Codex now? [y/N]'
+  if ($NonInteractiveLauncher) {
+    Add-Type -AssemblyName System.Windows.Forms
+    $restartPrompt = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(
+      'Q29kZXgg5bey57uP5Zyo6L+Q6KGM77yM5L2G5pys5qyh5ZCv5Yqo5LiN5pSv5oyB5bWM5YWl6YeN572u6aKE5rWL44CCDQoNCuWFs+mXreW5tumHjeaWsOWQr+WKqCBDb2RleCDku6XlkK/nlKjlhoXnva7kvqfmoI/lkJfvvJ/mraPlnKjov5DooYznmoTku7vliqHkvJrlgZzmraLjgII='
+    ))
+    $restartChoice = [System.Windows.Forms.MessageBox]::Show(
+      $restartPrompt,
+      'Codex Reset',
+      [System.Windows.Forms.MessageBoxButtons]::YesNo,
+      [System.Windows.Forms.MessageBoxIcon]::Question
+    )
+    $restartAnswer = if ($restartChoice -eq [System.Windows.Forms.DialogResult]::Yes) { 'y' } else { 'n' }
+  } else {
+    Write-Host ''
+    Write-Host 'Codex is already running without sidebar integration support.' -ForegroundColor Yellow
+    Write-Host 'Restarting Codex will stop tasks currently running in its windows.' -ForegroundColor Yellow
+    $restartAnswer = Read-Host 'Close and restart Codex now? [y/N]'
+  }
   if ($restartAnswer -match '^(y|yes)$') {
     foreach ($processInfo in $codexMainProcesses) {
       $process = Get-Process -Id $processInfo.ProcessId -ErrorAction SilentlyContinue
@@ -48,7 +63,20 @@ if ($codexMainProcesses.Count -gt 0 -and -not $debugEnabled) {
     } while ($codexMainProcesses.Count -gt 0 -and (Get-Date) -lt $deadline)
 
     if ($codexMainProcesses.Count -gt 0) {
-      $forceAnswer = Read-Host 'Codex did not close. Force close the main process? [y/N]'
+      if ($NonInteractiveLauncher) {
+        $forcePrompt = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(
+          'Q29kZXgg5pyq6IO95q2j5bi45YWz6Zet44CC5piv5ZCm5by65Yi25YWz6ZetIENvZGV4IOS4u+i/m+eoi++8nw=='
+        ))
+        $forceChoice = [System.Windows.Forms.MessageBox]::Show(
+          $forcePrompt,
+          'Codex Reset',
+          [System.Windows.Forms.MessageBoxButtons]::YesNo,
+          [System.Windows.Forms.MessageBoxIcon]::Warning
+        )
+        $forceAnswer = if ($forceChoice -eq [System.Windows.Forms.DialogResult]::Yes) { 'y' } else { 'n' }
+      } else {
+        $forceAnswer = Read-Host 'Codex did not close. Force close the main process? [y/N]'
+      }
       if ($forceAnswer -match '^(y|yes)$') {
         foreach ($processInfo in $codexMainProcesses) {
           Stop-Process -Id $processInfo.ProcessId -ErrorAction SilentlyContinue
