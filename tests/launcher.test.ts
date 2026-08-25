@@ -3,14 +3,15 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-test("Windows launcher distinguishes Codex main and child processes", async () => {
+test("Windows launcher keeps Codex startup user initiated", async () => {
   const path = fileURLToPath(new URL("../Start-CodexReset.ps1", import.meta.url));
   const script = await readFile(path, "utf8");
   assert.match(script, /CommandLine -notmatch '--type='/);
-  assert.match(script, /Close and restart Codex now\? \[y\/N\]/);
-  assert.match(script, /Force close the main process\? \[y\/N\]/);
-  assert.match(script, /CloseMainWindow\(\)/);
-  assert.match(script, /forceStandalone/);
+  assert.match(script, /\[switch\]\$ShowCodex/);
+  assert.match(script, /if \(\$ShowCodex\)/);
+  assert.doesNotMatch(script, /CloseMainWindow\(\)/);
+  assert.doesNotMatch(script, /Stop-Process/);
+  assert.doesNotMatch(script, /Read-Host/);
   assert.doesNotMatch(script, /Start-Process -FilePath \$codexExecutable/);
   assert.match(script, /Get-AppxPackageManifest/);
   assert.match(script, /MsixActivator\]::Activate/);

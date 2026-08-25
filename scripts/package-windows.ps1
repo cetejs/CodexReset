@@ -4,6 +4,18 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+function Get-Sha256Hex([string]$Path) {
+  $stream = [IO.File]::OpenRead($Path)
+  $algorithm = [Security.Cryptography.SHA256]::Create()
+  try {
+    return [BitConverter]::ToString($algorithm.ComputeHash($stream)).Replace('-', '')
+  } finally {
+    $algorithm.Dispose()
+    $stream.Dispose()
+  }
+}
+
 $projectRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $distRoot = Join-Path $projectRoot 'dist'
 $outputDirectory = Join-Path $distRoot 'CodexReset-win-x64'
@@ -49,8 +61,8 @@ if (-not $NodeExecutable -or -not (Test-Path -LiteralPath $NodeExecutable)) {
 
 New-Item -ItemType Directory -Path (Join-Path $outputDirectory 'runtime') -Force | Out-Null
 $include = @(
-  'config', 'data', 'docs', 'public', 'scripts', 'src', 'tests',
-  'package.json', 'README.md', 'Start-CodexReset.ps1', 'Start-CodexReset.cmd', '.gitignore'
+  'config', 'data', 'docs', 'installer', 'public', 'scripts', 'src', 'tests',
+  'package.json', 'README.md', 'Build-CodexReset.bat', 'Start-CodexReset.ps1', 'Start-CodexReset.cmd', '.gitignore'
 )
 foreach ($item in $include) {
   Copy-Item -LiteralPath (Join-Path $projectRoot $item) -Destination $outputDirectory -Recurse
@@ -77,9 +89,8 @@ if (`$errors.Count) { exit 1 }
 if ($LASTEXITCODE -ne 0) { throw 'Packaged launcher failed Windows PowerShell 5.1 parsing.' }
 
 Compress-Archive -LiteralPath $outputDirectory -DestinationPath $archivePath -CompressionLevel Optimal
-$hash = Get-FileHash -Algorithm SHA256 -LiteralPath $archivePath
 [pscustomobject]@{
   Path = $archivePath
   SizeMB = [math]::Round((Get-Item -LiteralPath $archivePath).Length / 1MB, 2)
-  SHA256 = $hash.Hash
+  SHA256 = Get-Sha256Hex $archivePath
 } | ConvertTo-Json

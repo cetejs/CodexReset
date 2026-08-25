@@ -2,7 +2,6 @@ export interface InjectionOptions {
   dashboardUrl: string;
   accessToken: string;
   embeddedHtml?: string;
-  embeddedScript?: string;
   label?: string;
 }
 
@@ -19,10 +18,10 @@ export function buildInjectionScript(options: InjectionOptions): string {
   return `(() => {
     const ROOT_ID = "codex-reset-root";
     const NAV_ATTR = "data-codex-reset-nav";
+    const NAV_HANDLER_KEY = "__codexResetOpenHandler";
     const DISMISS_HANDLER_KEY = "__codexResetDismissHandler";
     const HTTP_DASHBOARD_URL = ${scriptString(dashboardUrl.toString())};
     const EMBEDDED_HTML = ${scriptString(options.embeddedHtml ?? "")};
-    const EMBEDDED_SCRIPT = ${scriptString(options.embeddedScript ?? "")};
     const EMBEDDED_HASH = ${scriptString(embeddedHash)};
     const createDashboardUrl = () => EMBEDDED_HTML
       ? URL.createObjectURL(new Blob([EMBEDDED_HTML], { type: "text/html" })) + EMBEDDED_HASH
@@ -53,6 +52,17 @@ export function buildInjectionScript(options: InjectionOptions): string {
       document.addEventListener("click", handler, true);
       document[DISMISS_HANDLER_KEY] = handler;
     };
+    const installNavHandler = (root, navButton, frame) => {
+      const previous = navButton[NAV_HANDLER_KEY];
+      if (previous) navButton.removeEventListener("click", previous);
+      const handler = () => {
+        root.hidden = false;
+        frame?.contentWindow?.focus();
+        frame?.contentWindow?.postMessage({ type: "codex-reset:opened" }, "*");
+      };
+      navButton.addEventListener("click", handler);
+      navButton[NAV_HANDLER_KEY] = handler;
+    };
     const existing = document.getElementById(ROOT_ID);
     const existingNav = document.querySelector("[" + NAV_ATTR + "]");
     if (existing && existingNav) {
@@ -64,13 +74,11 @@ export function buildInjectionScript(options: InjectionOptions): string {
         const nextDashboardUrl = createDashboardUrl();
         existingFrame.dataset.dashboardUrl = nextDashboardUrl;
         if (nextDashboardUrl.startsWith("blob:")) existingFrame.dataset.blobUrl = nextDashboardUrl.split("#")[0];
-        if (EMBEDDED_SCRIPT) existingFrame.addEventListener("load", () => {
-          existingFrame.contentWindow?.eval(EMBEDDED_SCRIPT);
-        }, { once: true });
         existingFrame.src = nextDashboardUrl;
       }
       existing.hidden = false;
       applyGaugeIcon(existingNav);
+      installNavHandler(existing, existingNav, existingFrame);
       installDismissHandler(existing, existingNav);
       return { ok: true, reused: true, updated: Boolean(existingFrame) };
     }
@@ -118,19 +126,10 @@ export function buildInjectionScript(options: InjectionOptions): string {
     if (initialDashboardUrl.startsWith("blob:")) frame.dataset.blobUrl = initialDashboardUrl.split("#")[0];
     frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups");
     frame.style.cssText = "width:100%;height:100%;border:0;background:#0b0d10;-webkit-app-region:no-drag";
-    if (EMBEDDED_SCRIPT) frame.addEventListener("load", () => {
-      frame.contentWindow?.eval(EMBEDDED_SCRIPT);
-    }, { once: true });
     frame.src = initialDashboardUrl;
     root.appendChild(frame);
 
-    navButton.addEventListener("click", () => {
-      root.hidden = !root.hidden;
-      if (!root.hidden) {
-        frame.contentWindow?.focus();
-        frame.contentWindow?.postMessage({ type: "codex-reset:opened" }, "*");
-      }
-    });
+    installNavHandler(root, navButton, frame);
 
     navigationTemplate.parentElement.after(navWrapper);
     main.style.position ||= "relative";

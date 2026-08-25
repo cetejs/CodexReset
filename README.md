@@ -74,13 +74,13 @@ The user-facing Windows artifact has one stable name. Run
 
 Run `scripts\build-windows-installer.ps1` to additionally build the stable
 `dist\CodexReset-Setup.exe`. The per-user installer creates desktop and Start Menu
-shortcuts named `Codex + 重置预测`. That shortcut starts Codex with the required
-loopback debugging argument and runs the prediction service without a PowerShell
-window. The launcher remains available from the Windows notification area with
-commands to show Codex, restart the service, or exit and remove the sidebar entry.
-If Codex is already running without the argument, the launcher asks before restarting
-Codex; declining safely falls back to the standalone dashboard without terminating
-active tasks.
+shortcuts named `CodexReset`. That shortcut starts the prediction service without a
+PowerShell window. The launcher remains available from the Windows notification area
+with commands to show Codex, restart the service, or exit and remove the sidebar entry.
+
+On Windows, double-click `Build-CodexReset.bat` from the project root for the same
+full build. It runs the packaged test suite and replaces the stable
+`dist\CodexReset-Setup.exe`; the window remains open so build errors can be read.
 
 User state is stored outside the replaceable program directory at
 `%LOCALAPPDATA%\CodexReset\data`. The launcher migrates an older package-local

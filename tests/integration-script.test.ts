@@ -11,7 +11,6 @@ test("injection is namespaced, idempotent, and keeps the token in the fragment",
     dashboardUrl: "http://127.0.0.1:43127/",
     accessToken: "short-lived-token",
     embeddedHtml: "<!doctype html><title>Embedded dashboard</title>",
-    embeddedScript: "globalThis.dashboardStarted = true;",
   });
 
   assert.match(script, /codex-reset-root/);
@@ -24,18 +23,32 @@ test("injection is namespaced, idempotent, and keeps the token in the fragment",
   assert.match(script, /existingFrame\.src = nextDashboardUrl/);
   assert.match(script, /allow-popups/);
   assert.match(script, /frame\.src = initialDashboardUrl/);
-  assert.match(script, /contentWindow\?\.eval\(EMBEDDED_SCRIPT\)/);
+  assert.doesNotMatch(script, /contentWindow\?\.eval/);
   assert.match(script, /installDismissHandler\(root, navButton\)/);
   assert.match(script, /document\.addEventListener\("click", handler, true\)/);
   assert.match(script, /target\.ownerDocument !== document/);
   assert.match(script, /-webkit-app-region/);
   assert.match(script, /codex-reset:opened/);
   assert.match(script, /contentWindow\?\.postMessage/);
+  assert.match(script, /root\.hidden = false/);
+  assert.doesNotMatch(script, /root\.hidden = !root\.hidden/);
+  assert.match(script, /removeEventListener\("click", previous\)/);
+  assert.match(script, /installNavHandler\(existing, existingNav, existingFrame\)/);
   assert.match(script, /navIcon\.replaceChildren\(needle, dial\)/);
   assert.match(script, /M10\.8343 12\.0693/);
   assert.match(script, /button\.sidebar-item/);
   assert.match(script, /mainCandidates/);
   assert.doesNotMatch(script, /document\.body.*(?:innerText|textContent)/);
+});
+
+test("repeated sidebar clicks keep the embedded dashboard visible", () => {
+  const script = buildInjectionScript({
+    dashboardUrl: "http://127.0.0.1:43127/",
+    accessToken: "test-token",
+  });
+  assert.match(script, /installNavHandler\(root, navButton, frame\)/);
+  assert.match(script, /root\.hidden = false/);
+  assert.doesNotMatch(script, /root\.hidden = !root\.hidden/);
 });
 
 test("embedded dashboard refreshes when its Codex entry is reopened", async () => {

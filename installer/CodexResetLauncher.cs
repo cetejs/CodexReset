@@ -250,8 +250,60 @@ namespace CodexReset
                     return;
                 }
             }
-            MessageBox.Show("未找到正在运行的 Codex 窗口。", "Codex Reset",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+            if (IsCodexMainProcessRunning())
+            {
+                trayIcon.ShowBalloonTip(2500, "重置预测", "Codex 正在启动，请稍候。", ToolTipIcon.Info);
+                return;
+            }
+
+            StartCodex();
+        }
+
+        private static bool IsCodexMainProcessRunning()
+        {
+            try
+            {
+                using (var searcher = new ManagementObjectSearcher(
+                    "SELECT CommandLine FROM Win32_Process WHERE Name='ChatGPT.exe'"))
+                using (var results = searcher.Get())
+                {
+                    foreach (ManagementObject item in results)
+                    {
+                        var commandLine = Convert.ToString(item["CommandLine"]);
+                        if (!String.IsNullOrEmpty(commandLine) &&
+                            commandLine.IndexOf("--type=", StringComparison.OrdinalIgnoreCase) < 0)
+                            return true;
+                    }
+                }
+            }
+            catch (Exception exception) { AppendLog("Detect Codex: " + exception.Message); }
+            return false;
+        }
+
+        private static void StartCodex()
+        {
+            var script = Path.Combine(rootDirectory, "Start-CodexReset.ps1");
+            try
+            {
+                Process.Start(new ProcessStartInfo {
+                    FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),
+                        "WindowsPowerShell\\v1.0\\powershell.exe"),
+                    Arguments = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" +
+                        script + "\" -ShowCodex",
+                    WorkingDirectory = rootDirectory,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    WindowStyle = ProcessWindowStyle.Hidden
+                });
+                trayIcon.ShowBalloonTip(2500, "重置预测", "正在打开 Codex。", ToolTipIcon.Info);
+            }
+            catch (Exception exception)
+            {
+                AppendLog("Start Codex: " + exception);
+                MessageBox.Show("无法打开 Codex，详情已写入：\n" + logPath, "Codex Reset",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private static void AppendLog(string message)

@@ -2,6 +2,18 @@
 param()
 
 $ErrorActionPreference = 'Stop'
+
+function Get-Sha256Hex([string]$Path) {
+  $stream = [IO.File]::OpenRead($Path)
+  $algorithm = [Security.Cryptography.SHA256]::Create()
+  try {
+    return [BitConverter]::ToString($algorithm.ComputeHash($stream)).Replace('-', '')
+  } finally {
+    $algorithm.Dispose()
+    $stream.Dispose()
+  }
+}
+
 $projectRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $distRoot = Join-Path $projectRoot 'dist'
 $packageDirectory = Join-Path $distRoot 'CodexReset-win-x64'
@@ -55,9 +67,8 @@ $setupOutputArgument = "/out:$setupPath"
 if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed.' }
 
 Remove-Item -LiteralPath $payloadPath -Force
-$hash = Get-FileHash -LiteralPath $setupPath -Algorithm SHA256
 [pscustomobject]@{
   Path = $setupPath
   SizeMB = [math]::Round((Get-Item -LiteralPath $setupPath).Length / 1MB, 2)
-  SHA256 = $hash.Hash
+  SHA256 = Get-Sha256Hex $setupPath
 } | ConvertTo-Json

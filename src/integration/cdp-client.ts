@@ -29,12 +29,21 @@ export class CdpSession {
     number,
     { resolve: (value: unknown) => void; reject: (reason: Error) => void }
   >();
+  readonly #listeners = new Map<string, Set<(params: unknown) => void>>();
 
   private constructor(socket: WebSocket) {
     this.#socket = socket;
     socket.addEventListener("message", (event) => {
       const message = JSON.parse(String(event.data)) as CdpResponse;
-      if (message.id === undefined) return;
+      if (message.id === undefined) {
+        const eventMessage = message as CdpResponse & { method?: string; params?: unknown };
+        if (eventMessage.method) {
+          for (const listener of this.#listeners.get(eventMessage.method) ?? []) {
+            listener(eventMessage.params);
+          }
+        }
+        return;
+      }
       const pending = this.#pending.get(message.id);
       if (!pending) return;
       this.#pending.delete(message.id);
@@ -74,8 +83,14 @@ export class CdpSession {
     return result;
   }
 
+  on(method: string, listener: (params: unknown) => void): () => void {
+    const listeners = this.#listeners.get(method) ?? new Set<(params: unknown) => void>();
+    listeners.add(listener);
+    this.#listeners.set(method, listeners);
+    return () => listeners.delete(listener);
+  }
+
   close(): void {
     this.#socket.close();
   }
 }
-

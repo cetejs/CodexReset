@@ -43,15 +43,21 @@ const reviewLabelNames = {
 };
 
 async function api(path, options = {}) {
-  const response = await fetch(`${apiBaseUrl}${path}`, {
+  const requestOptions = {
     ...options,
     headers: {
       Authorization: `Bearer ${token}`,
       ...(options.body ? { "Content-Type": "application/json" } : {}),
       ...options.headers,
     },
-  });
-  const payload = await response.json().catch(() => ({}));
+  };
+  const bridged = globalThis.__CODEX_RESET_API_BRIDGE__
+    ? await globalThis.__CODEX_RESET_API_BRIDGE__(path, requestOptions)
+    : null;
+  const response = bridged ?? await fetch(`${apiBaseUrl}${path}`, requestOptions);
+  const payload = bridged
+    ? (() => { try { return JSON.parse(response.bodyText); } catch { return {}; } })()
+    : await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload.error ?? `请求失败 (${response.status})`);
   return payload;
 }

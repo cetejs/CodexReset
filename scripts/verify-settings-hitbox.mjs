@@ -140,7 +140,7 @@ console.log(JSON.stringify({ ...metrics, clickOpened: results, openMessages, nar
 const failed = (
   metrics.button.width < 44 || metrics.button.height < 44 ||
   metrics.refreshButton.width < 44 || metrics.refreshButton.height < 44 ||
-  results.some((value) => !value) || openMessages !== 1 ||
+  results.some((value) => !value) || openMessages !== 2 ||
   narrowViewport.scrollWidth > narrowViewport.clientWidth ||
   (recovery && (recovery.roots !== 1 || recovery.entries !== 1 || !recovery.frameReady))
 );

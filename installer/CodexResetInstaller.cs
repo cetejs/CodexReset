@@ -67,7 +67,7 @@ namespace CodexReset
             if (!silent)
             {
                 var answer = MessageBox.Show(
-                    "将为当前 Windows 用户安装 Codex Reset，并创建“Codex + 重置预测”快捷方式。\n\n继续吗？",
+                    "将为当前 Windows 用户安装 Codex Reset，并创建“CodexReset”快捷方式。\n\n继续吗？",
                     ProductName + " 安装程序", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
                 if (answer != DialogResult.Yes) return 0;
             }
@@ -111,7 +111,7 @@ namespace CodexReset
 
             if (!silent && !noLaunch)
             {
-                var launch = MessageBox.Show("安装完成。是否立即启动 Codex + 重置预测？",
+                var launch = MessageBox.Show("安装完成。是否立即启动 CodexReset？",
                     ProductName + " 安装程序", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
                 if (launch == DialogResult.Yes)
                     Process.Start(new ProcessStartInfo(Path.Combine(installDirectory, "CodexReset.exe")) { UseShellExecute = true });
@@ -124,8 +124,10 @@ namespace CodexReset
             var target = Path.Combine(installDirectory, "CodexReset.exe");
             var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
             var programs = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
-            CreateShortcut(Path.Combine(desktop, "Codex + 重置预测.lnk"), target, installDirectory);
-            CreateShortcut(Path.Combine(programs, "Codex + 重置预测.lnk"), target, installDirectory);
+            DeleteShortcut(Path.Combine(desktop, "Codex + 重置预测.lnk"));
+            DeleteShortcut(Path.Combine(programs, "Codex + 重置预测.lnk"));
+            CreateShortcut(Path.Combine(desktop, "CodexReset.lnk"), target, installDirectory);
+            CreateShortcut(Path.Combine(programs, "CodexReset.lnk"), target, installDirectory);
         }
 
         private static void CreateShortcut(string shortcutPath, string target, string workingDirectory)
@@ -175,6 +177,10 @@ namespace CodexReset
                 "Codex + 重置预测.lnk"));
             DeleteShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),
                 "Codex + 重置预测.lnk"));
+            DeleteShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+                "CodexReset.lnk"));
+            DeleteShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),
+                "CodexReset.lnk"));
             Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, false);
 
             if (Directory.Exists(installDirectory))
